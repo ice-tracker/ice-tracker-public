@@ -1,0 +1,301 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Lato:wght@400;700&display=swap");
+@import "tailwindcss";
+
+/*
+  Breakpoints are moved 1px up from Tailwind's defaults so the variants match
+  the max-width queries this app was written with: `max-md:` is width <= 768px
+  and `max-lg:` is width <= 1024px, while `md:` / `lg:` start at 769px / 1025px.
+  OLMap.tsx and MapSection.tsx test the same 1024/1025px line with matchMedia,
+  so CSS and JS still agree at exactly 1024px.
+*/
+@theme {
+  --breakpoint-md: 48.0625rem;
+  --breakpoint-lg: 64.0625rem;
+
+  --font-sans: "Montserrat", sans-serif;
+  /* Body copy on the redesigned desktop pages (About, sign-in, cards):
+     Lato reads better than Montserrat at paragraph sizes. Headings, nav and
+     labels stay Montserrat. */
+  --font-body: "Lato", "Montserrat", sans-serif;
+
+  /*
+    Tailwind's default sizes, minus their paired line-heights, so text-*
+    utilities set font-size only — as the CSS modules these replaced did. An
+    element keeps whatever line-height it already had (the body's 1.6, or
+    1.25 on headings from the base layer). Where one needs its own, use
+    leading-* or the text-sm/5 shorthand.
+
+    A size with no --text-*--line-height token emits no line-height at all.
+    Setting those tokens to `inherit` instead looks equivalent but isn't: it
+    forces the parent's value and overrides the heading rule.
+  */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+  --text-7xl: 4.5rem;
+  --text-8xl: 6rem;
+  --text-9xl: 8rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Brand blues, used across the taskbar, cards, tabs and buttons */
+  --color-brand: #2f549d;
+  --color-brand-dark: #1f3a7d;
+  --color-brand-light: #3864bd;
+  --color-navy: #00275e;
+  --color-ink: #2b2653;
+  --color-accent: #1976d2;
+
+  /* Area-stats card: DDP yellow (the Figma accent/highlight), the dark shade
+     for DDP text and links, and the slate used for inactive tabs and the
+     Census marker */
+  --color-ddp: #fccd47;
+  --color-ddp-ink: #1a1a1a;
+  --color-census: #5a6780;
+
+  --shadow-card: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-popup: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+
+/*
+  Tailwind names for the LUCE palette in :root below. `inline` makes each
+  utility emit var(--brand-primary) etc. rather than a copied hex, so :root
+  stays the one place a colour changes. Names that would read badly as
+  utilities are shortened: text-default -> fg (text-fg), text-muted -> fg-muted,
+  border-default -> line (border-line), brand-on-primary -> on-brand.
+*/
+@theme inline {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-primary-light: var(--brand-primary-light);
+  --color-on-brand: var(--brand-on-primary);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-olive: var(--accent-olive);
+  --color-accent-highlight: var(--accent-highlight);
+  --color-hotline: var(--hotline-bg);
+  --color-surface-page: var(--surface-page);
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-fg: var(--text-default);
+  --color-fg-muted: var(--text-muted);
+  --color-link: var(--link);
+  --color-line: var(--border-default);
+  --color-map-bg: var(--map-background);
+
+  /* globals' button:hover background. A button whose own classes set a
+     background but no hover background still showed this on hover under CSS
+     Modules (button:hover outranked a single class), so those buttons now
+     spell it out with hover:bg-button-hover. */
+  --color-button-hover: var(--brand-primary-hover);
+}
+
+/*
+ * LUCE palette — mirrors the Figma "Wireframe Colors → LUCE" variables
+ * one to one. Change a value here, not in a component. The DDP choropleth
+ * keeps its own ramp in OLMap.tsx and does not read these.
+ */
+:root {
+  /* Brand */
+  --brand-primary: #511f72;
+  --brand-on-primary: #ffffff;
+  --brand-primary-light: #efe4f4;
+  --accent-orange: #f76a2b;
+  --accent-olive: #d6ce41;
+  --accent-highlight: #fccd47;
+  --hotline-bg: #fccd47;
+
+  /* Surfaces + text */
+  --surface-page: #ffffff;
+  --surface-warm: #f7efe2;
+  --surface-subtle: #f7f3f9;
+  --surface-muted: #e6d6ee;
+  --text-default: #1a1a1a;
+  --text-muted: #5c4a66;
+  --border-default: #8a7896;
+
+  /* Not in Figma: the classic browser link blue, so inline links read as
+     links rather than as bold text. */
+  --link: #0000ee;
+
+  /* Map */
+  --marker-abduction: #f76a2b;
+  --marker-sighting: #fccd47;
+  --marker-poi: #cdaddc;
+  --marker-flock: #511f72;
+  --marker-outline: #511f72;
+  --map-background: #ededf0;
+
+  /* Not in Figma: hover/pressed state for brand-primary surfaces. */
+  --brand-primary-hover: #3d1757;
+
+  --background: var(--surface-page);
+  --foreground: var(--text-default);
+
+  /* Map sidebar width (MapSidebar "panel", >= 1025px). The collapsed
+     sidebar, the legend and the floating DDP card are all positioned off it. */
+  --sidebar-w: clamp(340px, 26vw, 420px);
+
+  /* Header height: a fixed bar at every width (Taskbar.tsx). */
+  --nav-h: 3.5rem;
+
+  /* Height of the "Call LUCE hotline" bar pinned to the bottom of the map
+     page below 1025px (src/app/page.tsx). The map's bottom sheet sits on top
+     of it. Zero on desktop, where the hotline is a header button. */
+  --hotline-h: 4.5rem;
+
+  /* Top edge for every card that floats over the map, so none can slide
+     under the header. */
+  --below-nav: calc(var(--nav-h) + 1rem);
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --nav-h: 4.5rem;
+    --hotline-h: 0px;
+  }
+}
+
+@layer base {
+  /*
+    Tailwind v4 changed these two preflight defaults; restore the v3 ones the
+    pages were designed against.
+  */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  /* v4's preflight makes every form control's background transparent; v3
+     only did that to buttons, so inputs kept the browser's white and selects
+     its grey — which shows wherever one sits on a tinted panel. */
+  input,
+  select,
+  textarea {
+    background-color: revert;
+  }
+
+  /* v4 also resizes WebKit's date/time inputs: it zeroes their inner padding
+     (2px shorter in the data filters) and gives the value a 1lh min-height
+     (2px taller in the report forms, at the body's 1.6 line-height). */
+  ::-webkit-date-and-time-value {
+    min-height: revert;
+    text-align: revert;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: revert;
+  }
+  ::-webkit-datetime-edit,
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: revert;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #333;
+    background: var(--background);
+    line-height: 1.6;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  button {
+    padding: 10px 20px;
+    background-color: var(--brand-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  button:hover {
+    background-color: var(--brand-primary-hover);
+  }
+
+  nav {
+    padding: 2rem;
+    font-size: 1.25rem;
+  }
+}
+
+/*
+  OpenLayers styles its own DOM through ol/ol.css, which is unlayered. These
+  overrides stay unlayered too (a layered rule always loses to an unlayered
+  one), and use `.ol-viewport` for specificity so import order doesn't matter.
+*/
+.ol-viewport .ol-zoom {
+  top: auto;
+  left: auto;
+  right: 1rem;
+  bottom: 6rem;
+}
+
+/* Phones/tablets: zoom sits top-right, level with the Key pill, since the
+   bottom of the map belongs to the sheet. */
+@media (max-width: 1024px) {
+  .ol-viewport .ol-zoom {
+    top: 0.75rem;
+    right: 0.75rem;
+    bottom: auto;
+  }
+}
+
+/* White-on-brand-purple WebKit scrollbar for the sidebar lists and info
+   panels. Only the -webkit- pseudo-elements: the lists add the standard
+   scrollbar-width/scrollbar-color themselves, which Chrome then prefers. */
+@utility scrollbar-brand {
+  &::-webkit-scrollbar {
+    width: 10px;
+    background: var(--brand-primary);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #fff;
+    border-radius: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--brand-primary);
+    border-radius: 8px;
+  }
+}
+
+/* OpenLayers' "Tiles © ESRI" credit is a link too; ol.css greys it out. */
+.ol-control.ol-attribution a {
+  color: var(--link);
+}

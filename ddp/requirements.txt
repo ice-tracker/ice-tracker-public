@@ -1,0 +1,22 @@
+# Dependencies for process_ddp.py, the manual DDP ingest.
+#
+#   python -m pip install -r ddp/requirements.txt
+#
+# Nothing here is used by the Next.js app at runtime - this is a standalone
+# operator script. Verified on Python 3.14 with pandas 2.3.3 / openpyxl 3.1.5.
+
+pandas>=2.0
+
+# Reads the .parquet files --arrests-from-latest / --detainers-from-latest
+# download. pandas does not pull it in on its own.
+pyarrow>=15
+
+# pandas.read_excel needs an .xlsx engine and does NOT pull one in on its own.
+openpyxl>=3.1
+
+# psycopg 3 (imported as `psycopg`, not `psycopg2`). The [binary] extra ships a
+# prebuilt libpq so you don't need Postgres client libraries installed locally.
+psycopg[binary]>=3.1
+
+# Imported as `dotenv`. Reads DATABASE_URL out of the repo-root .env file.
+python-dotenv>=1.0
